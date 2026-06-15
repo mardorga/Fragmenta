@@ -1,233 +1,313 @@
-// types.ts - Fragmenta RPG Game Types and Interfaces
-
-export interface Toast {
-  id: string;
-  text: string;
-  type: 'success' | 'error' | 'info' | 'warning';
-}
+// types.ts - FRAGMENTA Dark Fantasy RPG System
+// Tipos e interfaces para o universo de FRAGMENTA
 
 export interface Character {
   id: string;
   name: string;
-  class: 'warrior' | 'mage' | 'rogue' | 'paladin' | 'ranger' | 'cleric';
-  level: number;
-  experience: number;
-  backstory: string;
-  personality: string;
-  stats: {
-    strength: number;
-    dexterity: number;
-    constitution: number;
-    intelligence: number;
-    wisdom: number;
-    charisma: number;
+  background: string; // Origem no mundo real antes da ruptura
+  
+  // Atributos Fundamentais
+  attributes: {
+    strength: number;      // Força física e imposição
+    cunning: number;       // Inteligência estratégica
+    presence: number;      // Carisma e influência
+    resolve: number;       // Determinação e resistência mental
+    vitality: number;      // Vitalidade e resistência ao dano
   };
-  health: number;
-  maxHealth: number;
-  mana: number;
-  maxMana: number;
+
+  // Estados Narrativos - FRAGMENTA
+  states: {
+    body: 'inteiro' | 'ferido' | 'debilitado' | 'beira_colapso';
+    mind: 'lúcida' | 'abalada' | 'fragmentada' | 'dominada';
+    soul: 'íntegra' | 'manchada' | 'corrompida' | 'transcendida';
+  };
+
+  // Saúde e Recursos
+  health: {
+    current: number;
+    max: number;
+  };
+  sanity: {
+    current: number;
+    max: number;
+  };
+  corruption: {
+    current: number;
+    max: number; // Quando atinge max, alma muda de estado
+  };
+
+  // Vínculos - O Centro da Dinâmica Social
+  bonds: {
+    harem: BondMember[]; // Mulheres vinculadas
+    allies: BondMember[]; // Homens leais
+    enemies: string[];    // IDs de inimigos
+    rivals: string[];     // IDs de rivais
+  };
+
+  // Poder e Influência
+  power: {
+    type: 'mundane' | 'magical' | 'divine' | 'corrupted';
+    abilities: PowerAbility[];
+    rituals: Ritual[];
+  };
+
+  // Inventory e Artefatos
   inventory: Item[];
-  skills: Skill[];
-  relationships: Map<string, number>; // NPC ID -> relationship level
-  completedQuests: string[];
-  activeQuests: string[];
+  artifacts: Artifact[];
+
+  // Histórico
+  history: {
+    decisionsLog: Decision[];
+    deathLog: DeathRecord[];
+    relationshipLog: RelationshipShift[];
+  };
+};
+
+export interface BondMember {
+  id: string;
+  name: string;
+  role: string;
+  bondType: 'romantic' | 'platonic' | 'servant' | 'vassal' | 'consort';
+  intensity: number; // 0-100, força do vínculo
+  vowtaken: boolean;
+  submissionLevel: 'none' | 'partial' | 'complete';
+  rituals: VowRitual[];
+  secrets: string[];
+  loyaltyScore: number; // -100 a 100
+}
+
+export interface VowRitual {
+  id: string;
+  name: string;
+  type: 'binding' | 'reinforcement' | 'sacrifice' | 'revelation';
+  date: string;
+  consequences: string[];
+  witnessed: boolean;
+}
+
+export interface PowerAbility {
+  id: string;
+  name: string;
+  description: string;
+  type: 'combat' | 'persuasion' | 'knowledge' | 'supernatural' | 'binding';
+  cost: 'health' | 'sanity' | 'corruption' | 'relationship';
+  costAmount: number;
+  requirements: string[];
+  consequences: Consequence[];
+}
+
+export interface Ritual {
+  id: string;
+  name: string;
+  description: string;
+  components: string[];
+  duration: string;
+  effect: string;
+  dangerLevel: 'safe' | 'risky' | 'fatal';
+  prerequisite: string | null;
 }
 
 export interface Item {
   id: string;
   name: string;
   description: string;
-  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-  type: 'weapon' | 'armor' | 'consumable' | 'quest' | 'artifact';
-  stats?: Partial<Character['stats']>;
-  questItem?: boolean;
+  rarity: 'common' | 'uncommon' | 'rare' | 'artifact' | 'cursed';
+  type: 'weapon' | 'armor' | 'consumable' | 'religious' | 'arcane' | 'mundane';
+  weight: number;
+  value: number;
+  properties: ItemProperty[];
+  cursed: boolean;
+  owner: string | null;
 }
 
-export interface Skill {
+export interface ItemProperty {
+  name: string;
+  effect: string;
+  consequence?: string;
+}
+
+export interface Artifact {
   id: string;
   name: string;
   description: string;
-  type: 'offensive' | 'defensive' | 'utility' | 'magic';
-  cooldown: number; // seconds
-  manaCost: number;
-  damage?: number;
-  scaleStat?: keyof Character['stats'];
+  origin: string; // De qual fragmento / época
+  power: string;
+  curse?: string;
+  bondedTo: string | null; // ID do personagem que o possui
+  sacrificesRequired: number;
+  timesActivated: number;
 }
 
-export interface GameState {
-  gameId: string;
-  currentCharacter: Character;
-  currentScene: Scene;
-  worldState: WorldState;
-  partyMembers: Character[];
-  questLog: Quest[];
-  turnCount: number;
-  sessionData: SessionData;
-}
-
-export interface WorldState {
-  currentLocation: string;
-  timeOfDay: 'morning' | 'afternoon' | 'evening' | 'night';
-  weather: 'clear' | 'cloudy' | 'rainy' | 'stormy';
-  season: 'spring' | 'summer' | 'autumn' | 'winter';
-  dayCount: number;
-  factions: Map<string, number>; // Faction ID -> reputation
-  discoveredLocations: string[];
-}
-
-export interface Scene {
+export interface Fragment {
   id: string;
-  title: string;
+  name: string;
   description: string;
-  imageDescription?: string;
-  ambiance: string;
-  choices: Choice[];
-  npcs: NPC[];
-  enemies?: Enemy[];
-  items?: Item[];
-  environmental: EnvironmentalEffect[];
-}
-
-export interface Choice {
-  id: string;
-  text: string;
-  description?: string;
-  requirementCheck?: AbilityCheck;
-  consequenceSceneId: string;
-  statsModifier?: Partial<Character['stats']>;
-  relationshipModifiers?: Map<string, number>; // NPC ID -> relationship change
-  questProgress?: Map<string, number>; // Quest ID -> progress
-}
-
-export interface AbilityCheck {
-  type: 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma';
-  dc: number; // Difficulty Class
-  onSuccess: string;
-  onFailure: string;
+  characteristics: string;
+  technology_level: string;
+  dominant_culture: string;
+  dangers: string[];
+  rulers: string[]; // NPCs que controlam
+  laws: string[];
+  connected_to: string[]; // IDs de outros fragmentos
 }
 
 export interface NPC {
   id: string;
   name: string;
+  fragment: string; // Fragmento onde habita
   role: string;
   faction: string;
   description: string;
   personality: string;
-  dialogue: DialogueTree;
-  relationship: number; // -100 to 100
-  quests: string[]; // Quest IDs they offer
-  canRecruit: boolean;
   secrets: string[];
+  motivations: string[];
+  hidden_agenda: string | null;
+  dialogue: DialogueTree;
+  bond: BondMember | null; // Se vinculado ao protagonista
+  trustScore: number; // -100 a 100
+  deception_level: number; // 0-100, quanto dessa pessoa é mentira
 }
 
 export interface DialogueTree {
   nodes: DialogueNode[];
   currentNodeId: string;
-  history: string[]; // Previously visited node IDs
+  history: string[];
 }
 
 export interface DialogueNode {
   id: string;
   npcText: string;
-  playerResponses: DialogueResponse[];
-  questTrigger?: string;
-  relationshipThreshold?: number;
+  options: DialogueOption[];
+  requiresKnowledge?: string;
+  revealSecrets?: string[];
 }
 
-export interface DialogueResponse {
+export interface DialogueOption {
   id: string;
   text: string;
   nextNodeId: string;
-  relationshipModifier: number;
-  requirementsCheck?: AbilityCheck;
-  statsModifier?: Partial<Character['stats']>;
+  moralWeight?: number; // Afeta corrupção da alma
+  consequences: Consequence[];
 }
 
-export interface Enemy {
-  id: string;
+export interface World {
   name: string;
-  description: string;
-  level: number;
-  health: number;
-  maxHealth: number;
-  stats: Character['stats'];
-  loot: Item[];
-  skills: Skill[];
-  difficulty: 'easy' | 'medium' | 'hard' | 'boss';
-  attitude: 'hostile' | 'neutral' | 'friendly';
-}
-
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  giver: string; // NPC ID
-  status: 'available' | 'active' | 'completed' | 'failed' | 'abandoned';
-  reward: {
-    experience: number;
-    gold: number;
-    items: Item[];
-    relationshipModifiers: Map<string, number>;
+  fragments: Fragment[];
+  time: {
+    currentDay: number;
+    currentHour: number;
+    season: 'spring' | 'summer' | 'autumn' | 'winter';
   };
-  objectives: QuestObjective[];
-  timeLimit?: number; // seconds
-  secret: boolean;
-  questChain?: string; // Parent quest ID if part of chain
+  factions: Faction[];
+  deities: Deity[];
+  events: WorldEvent[];
 }
 
-export interface QuestObjective {
-  id: string;
-  description: string;
-  type: 'kill' | 'collect' | 'talk' | 'reach' | 'discover' | 'complete';
-  targetId?: string;
-  targetCount?: number;
-  completed: boolean;
-}
-
-export interface EnvironmentalEffect {
+export interface Faction {
   id: string;
   name: string;
   description: string;
-  type: 'hazard' | 'beneficial' | 'neutral';
-  effect: (character: Character) => Character;
+  leader: string; // NPC ID
+  goals: string[];
+  allies: string[];
+  enemies: string[];
+  playerReputation: number; // -100 a 100
+  methods: 'diplomacy' | 'violence' | 'deception' | 'supernatural';
 }
 
-export interface Combat {
+export interface Deity {
   id: string;
-  participantAllies: Character[];
-  participantEnemies: Enemy[];
-  currentTurn: 'player' | 'enemy';
-  turnOrder: (Character | Enemy)[];
-  round: number;
-  isActive: boolean;
-}
-
-export interface SessionData {
-  startTime: Date;
-  totalPlayTime: number; // milliseconds
-  saves: SaveData[];
-  settings: GameSettings;
-}
-
-export interface SaveData {
-  id: string;
-  timestamp: Date;
-  gameState: GameState;
+  name: string;
   description: string;
+  domain: string[];
+  worshippers: string[];
+  isAlive: boolean;
+  intervention_level: number; // 0-100
+  alignment: 'good' | 'neutral' | 'evil' | 'alien';
+  secrets: string[];
 }
 
-export interface GameSettings {
-  difficulty: 'easy' | 'normal' | 'hard' | 'ironman';
-  autoSave: boolean;
-  narrativeMode: boolean; // Focus on story over mechanics
-  engagementLevel: 'casual' | 'moderate' | 'hardcore'; // Affects connection depth
-  theme: 'dark' | 'light' | 'epic';
+export interface WorldEvent {
+  id: string;
+  name: string;
+  date: number;
+  fragment: string;
+  description: string;
+  participants: string[];
+  consequence: Consequence[];
+  echoes: string[]; // Efeitos latentes
+}
+
+export interface Consequence {
+  id: string;
+  type: 'immediate' | 'latent';
+  description: string;
+  affectedStatistic: string;
+  amount: number;
+  trigger?: string; // Para latentes
+}
+
+export interface Decision {
+  id: string;
+  timestamp: number;
+  description: string;
+  option_chosen: string;
+  immediate_effects: Consequence[];
+  latent_effects: Consequence[];
+  witnesses: string[];
+}
+
+export interface DeathRecord {
+  id: string;
+  victim_id: string;
+  victim_name: string;
+  cause: string;
+  date: number;
+  location: string;
+  witnesses: string[];
+  became_ghost: boolean;
+  consequences: Consequence[];
+}
+
+export interface RelationshipShift {
+  timestamp: number;
+  character_id: string;
+  shift: number;
+  reason: string;
+  bond_status: 'strengthened' | 'weakened' | 'broken' | 'transformed';
+}
+
+export interface GameState {
+  protagonist: Character;
+  world: World;
+  session: {
+    startTime: Date;
+    playTime: number;
+    currentFragment: string;
+    narrator_notes: string[];
+    immersion_score: number; // 0-100
+  };
+  continuity: {
+    previousSessions: SessionRecord[];
+    permanentConsequences: Consequence[];
+    deads_that_stay_dead: string[]; // IDs de NPCs mortos definitivamente
+  };
+}
+
+export interface SessionRecord {
+  id: string;
+  date: Date;
+  summary: string;
+  key_events: string[];
+  decisions_made: string[];
+  npcs_involved: string[];
+  consequences_unlocked: string[];
 }
 
 export interface EngagementMetrics {
-  connectionScore: number; // 0-100
-  immersionLevel: number; // 0-100
-  emotionalResonance: number; // 0-100
-  storyProgression: number; // 0-100
-  characterDevelopment: number; // 0-100
+  emotional_investment: number;     // 0-100
+  narrative_tension: number;         // 0-100
+  relationship_depth: number;        // 0-100
+  world_coherence: number;           // 0-100
+  moral_complexity: number;          // 0-100
 }
