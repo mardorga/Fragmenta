@@ -1,7 +1,20 @@
 // code/quest-system.ts - FRAGMENTA Quest Management System
-// Sistema que gerencia quests com ramificações, consequências latentes e integração narrativa
+// Sistema que gerencia quests com ramificações, consequências latentes e integração narrativa.
+//
+// CORREÇÕES DESTA REVISÃO:
+// 1. getActiveQuests() AGORA RETORNA as quests ativas: o QuestState guarda
+//    o objeto Quest inteiro. Antes, o laço não adicionava nada e a função
+//    sempre retornava lista vazia.
+// 2. Progresso = objetivos_concluídos / TOTAL de objetivos da quest
+//    (antes era fixo em 5). Objetivos já concluídos não contam duas vezes.
+// 3. Descrição nobre corrigida para português: "O mundo recognizes your
+//    virtue." -> "O mundo reconhece a sua virtude."
+// 4. Consequências de facção agora carregam factionId (da quest).
+// 5. Mantidas as 4 rotas com os multiplicadores originais:
+//    standard 1x/1x · alternate 1,3x XP · noble 1,5x XP e 0,8x ouro
+//    betrayal 1,2x XP, 1,5x ouro + "Favor de Inimigo Poderoso".
 
-import { Quest, QuestObjective, Consequence } from '../types';
+import { Quest, QuestObjective, Consequence, QuestRoute } from '../types';
 
 /**
  * QuestEngine
@@ -26,10 +39,12 @@ export class QuestEngine {
   } {
     const questState: QuestState = {
       questId: quest.id,
+      quest,
       status: 'active',
       startTime: Date.now(),
       progress: 0,
       objectivesCompleted: 0,
+      completedObjectiveIds: [],
       routeTaken: 'standard',
     };
 
@@ -44,7 +59,8 @@ export class QuestEngine {
 
   /**
    * UPDATE OBJECTIVE
-   * Marca objetivo como completo ou avança progresso
+   * Marca objetivo como completo e recalcula o progresso como
+   * objetivos_concluídos / total_de_objetivos da quest.
    */
   public updateObjective(
     questId: string,
@@ -54,6 +70,7 @@ export class QuestEngine {
     objectiveCompleted: boolean;
     progressMessage: string;
     questCompleted: boolean;
+    progress: number;
   } {
     const questState = this.activeQuests.get(questId);
     if (!questState) {
@@ -61,15 +78,36 @@ export class QuestEngine {
         objectiveCompleted: false,
         progressMessage: 'Quest não encontrada.',
         questCompleted: false,
+        progress: 0,
       };
     }
 
-    if (completed) {
-      questState.objectivesCompleted++;
+    const objective = questState.quest.objectives.find((o) => o.id === objectiveId);
+    if (!objective) {
+      return {
+        objectiveCompleted: false,
+        progressMessage: `Objetivo "${objectiveId}" não existe nesta quest.`,
+        questCompleted: false,
+        progress: questState.progress,
+      };
+    }
+
+    if (completed && !questState.completedObjectiveIds.includes(objectiveId)) {
+      objective.completed = true;
+      questState.completedObjectiveIds.push(objectiveId);
+      questState.objectivesCompleted = questState.completedObjectiveIds.length;
+      const total = Math.max(1, questState.quest.objectives.length);
       questState.progress = Math.min(
         100,
-        (questState.objectivesCompleted / 5) * 100
+        Math.round((questState.objectivesCompleted / total) * 100)
       );
+    } else if (completed) {
+      return {
+        objectiveCompleted: true,
+        progressMessage: `Objetivo já concluído. Progresso: ${questState.progress}%`,
+        questCompleted: questState.progress >= 100,
+        progress: questState.progress,
+      };
     }
 
     // Verificar se quest está completa
@@ -77,8 +115,26 @@ export class QuestEngine {
 
     return {
       objectiveCompleted: completed,
-      progressMessage: `Progresso: ${questState.progress}%`,
+      progressMessage: `Progresso: ${questState.progress}% (${questState.objectivesCompleted}/${questState.quest.objectives.length} objetivos)`,
       questCompleted,
+      progress: questState.progress,
+    };
+  }
+
+  /** Progresso atual de uma quest (0-100), ou null se ela não existe. */
+  public getQuestProgress(questId: string): {
+    progress: number;
+    completed: number;
+    total: number;
+    status: QuestState['status'];
+  } | null {
+    const s = this.activeQuests.get(questId);
+    if (!s) return null;
+    return {
+      progress: s.progress,
+      completed: s.objectivesCompleted,
+      total: s.quest.objectives.length,
+      status: s.status,
     };
   }
 
@@ -88,7 +144,7 @@ export class QuestEngine {
    */
   public completeQuest(
     quest: Quest,
-    routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble'
+    routeTaken: QuestRoute
   ): {
     reward: {
       experience: number;
@@ -131,11 +187,11 @@ export class QuestEngine {
 
   /**
    * CALCULATE REWARD
-   * Calcula recompensas baseado em rota
+   * Calcula recompensas baseado em rota (multiplicadores originais)
    */
   private calculateReward(
     quest: Quest,
-    routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble'
+    routeTaken: QuestRoute
   ): {
     experience: number;
     gold: number;
@@ -173,7 +229,7 @@ export class QuestEngine {
    */
   private generateConsequences(
     quest: Quest,
-    routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble'
+    routeTaken: QuestRoute
   ): Consequence[] {
     const consequences: Consequence[] = [];
 
@@ -184,6 +240,7 @@ export class QuestEngine {
         description: 'Você traiu quem os havia enviado. A confiança é perdida.',
         affectedStatistic: 'soul_corruption',
         amount: 15,
+        factionId: quest.factionId,
       });
     }
 
@@ -191,9 +248,10 @@ export class QuestEngine {
       consequences.push({
         id: `noble-${Date.now()}`,
         type: 'immediate',
-        description: 'Você agiu com honra. O mundo recognizes your virtue.',
+        description: 'Você agiu com honra. O mundo reconhece a sua virtude.',
         affectedStatistic: 'soul_corruption',
         amount: -5,
+        factionId: quest.factionId,
       });
     }
 
@@ -206,7 +264,7 @@ export class QuestEngine {
    */
   private generateLatentConsequences(
     quest: Quest,
-    routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble'
+    routeTaken: QuestRoute
   ): Consequence[] {
     const latent: Consequence[] = [];
 
@@ -218,6 +276,7 @@ export class QuestEngine {
         affectedStatistic: 'faction_reputation',
         amount: -40,
         trigger: 'Quando você menos espera, a traição ressurge.',
+        factionId: quest.factionId,
       });
     }
 
@@ -264,20 +323,21 @@ export class QuestEngine {
           description: 'Sua falha tem consequências duradouras.',
           affectedStatistic: 'faction_reputation',
           amount: -20,
+          factionId: questState.quest.factionId,
         },
       ],
     };
   }
 
   /**
-   * GET ACTIVE QUESTS
-   * Retorna quests ativas
+   * GET ACTIVE QUESTS — CORRIGIDO
+   * Retorna as quests ativas (antes sempre retornava lista vazia).
    */
   public getActiveQuests(): Quest[] {
     const active: Quest[] = [];
     this.activeQuests.forEach((state) => {
       if (state.status === 'active') {
-        // Retornar dados públicos da quest
+        active.push(state.quest);
       }
     });
     return active;
@@ -290,22 +350,58 @@ export class QuestEngine {
   public getQuestHistory(): QuestCompletion[] {
     return this.questHistory;
   }
+
+  /**
+   * RESTORE QUEST STATE — restaura uma quest salva pela CLI:
+   * recria o estado ativo (ou concluído) com os objetivos já
+   * completados e o progresso recalculado. Usado SÓ ao carregar
+   * um save; nunca inventa objetivos novos.
+   */
+  public restoreQuestState(
+    quest: Quest,
+    completedObjectiveIds: string[],
+    status: QuestState['status'] = 'active',
+    routeTaken: QuestRoute = 'standard'
+  ): void {
+    const completed = completedObjectiveIds.filter((id) =>
+      quest.objectives.some((o) => o.id === id)
+    );
+    for (const o of quest.objectives) o.completed = completed.includes(o.id);
+    const total = Math.max(1, quest.objectives.length);
+    this.activeQuests.set(quest.id, {
+      questId: quest.id,
+      quest,
+      status,
+      startTime: Date.now(),
+      progress: Math.min(100, Math.round((completed.length / total) * 100)),
+      objectivesCompleted: completed.length,
+      completedObjectiveIds: completed,
+      routeTaken,
+    });
+  }
+
+  /** RESTORE QUEST HISTORY — restaura o histórico de quests concluídas de um save. */
+  public restoreQuestHistory(history: QuestCompletion[]): void {
+    this.questHistory = [...history];
+  }
 }
 
 // Types para Quest System
 interface QuestState {
   questId: string;
+  quest: Quest;
   status: 'active' | 'completed' | 'failed' | 'abandoned';
   startTime: number;
   progress: number;
   objectivesCompleted: number;
-  routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble';
+  completedObjectiveIds: string[];
+  routeTaken: QuestRoute;
 }
 
 interface QuestCompletion {
   questId: string;
   questName: string;
   completionTime: number;
-  routeTaken: 'standard' | 'alternate' | 'betrayal' | 'noble';
+  routeTaken: QuestRoute;
   consequences: Consequence[];
 }

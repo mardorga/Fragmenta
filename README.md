@@ -1,265 +1,95 @@
-# 🌌 Fragmenta - Sistema de RPG Narrativo para GROK/ChatGPT
+# FRAGMENTA — Motor local (cópia de trabalho)
 
-Um sistema completo e imersivo de RPG projetado para criar experiências épicas e memoráveis em **GROK** e **ChatGPT**, com foco absoluto em **conexão emocional** e **narrativa significativa**.
+RPG narrativo de dark fantasy do Abner. **Cópia local de trabalho** a partir do
+repositório público `mardorga/Fragmenta`, commit `c9bcc1e454e1de8c18bb18c37821ce5163ff61de`.
+**Nada aqui é enviado ao GitHub** — não há push, fork ou commit remoto.
 
-## 🎯 O Que é Fragmenta?
+## Regra de resolução
 
-**Fragmenta** é um framework de RPG narrativo que transforma conversas em aventuras épicas. Cada decisão importa, cada personagem tem profundidade, e a história evolui de acordo com seus desejos.
+**Híbrido — escolha do Abner em 07/12/2026.** Narrativa, sem dados, como padrão
+(docs/MECHANICS.md): o motor resolve conflitos por lógica interna — atributos +
+estados + reputação + vínculos. O d20 existe como **Modo Épico opcional**
+(`resolveConflictD20` em `code/combat-system.ts`): a CLI o oferece
+explicitamente em cenas de risco extremo, e ele só rola se o jogador escolher.
 
-```
-Fragmenta = Fragmentos de histórias épicas conectadas em um sistema vivo
-```
+## Como jogar (CLI)
 
-## ✨ Características Principais
-
-### 🎭 Imersão Narrativa Profunda
-- **Descrições Atmosféricas**: Ambientações que você pode quase tocar
-- **Diálogos Dinâmicos**: NPCs que lembram, aprendem e evoluem com você
-- **Personagens Vivos**: Motivações complexas, segredos, desejos pessoais
-- **Consequências Significativas**: Suas ações moldam permanentemente o mundo
-
-### 🔗 Máxima Conexão Emocional
-- **Sistema de Relacionamentos**: Desenvolva conexões profundas com NPCs
-- **Ramificações Narrativas**: Histórias que se adaptam ao seu playstyle
-- **Métricas de Imersão**: Acompanhe sua conexão com o jogo em tempo real
-- **Impacto Emocional**: Cada escolha afeta relacionamentos, reputação e destino
-
-### 🎮 Sistema de Jogo Elegante
-- **6 Classes Únicas**: Warrior, Mage, Rogue, Paladin, Ranger, Cleric
-- **Atributos Dinâmicos**: Força, Destreza, Constituição, Inteligência, Sabedoria, Carisma
-- **Testes de Habilidade**: Mecânicas simples mas significativas
-- **Combate Tático**: Turnos, habilidades especiais, inimigos com IA
-
-### 🌍 Mundo Vivo e Descobrível
-- **Localizações Várias**: Cada lugar tem história e segredos
-- **Sistema de Tempo**: Ciclos dia/noite, estações, progressão temporal
-- **Facções com Reputação**: Sua ação afeta quem você é visto
-- **Quests Encadeadas**: Histórias que se conectam de formas inesperadas
-
-### 🎨 Prompts Otimizados
-- Sistema prompt testado para GROK e ChatGPT
-- Instruções claras para máxima imersão
-- Modo casual, épico ou hardcore disponível
-
-## 📁 Estrutura do Projeto
-
-```
-Fragmenta/
-├── README.md                       # Este arquivo
-├── types.ts                        # Tipos TypeScript completos
-├── prompts/
-│   ├── system-prompt-epic.md      # Modo épico (recomendado)
-│   ├── system-prompt-casual.md    # Modo casual/relaxado
-│   ├── system-prompt-hardcore.md  # Modo desafiador
-│   ├── character-creation.md      # Guia criação de personagem
-│   ├── engagement-rules.md        # Regras de imersão
-│   └── npc-generator.md           # Como criar NPCs memoráveis
-├── code/
-│   ├── game-engine.ts             # Motor principal do jogo
-│   ├── character.ts               # Sistema de personagem
-│   ├── dialogue-system.ts         # Sistema de diálogo
-│   ├── quest-system.ts            # Sistema de quests
-│   ├── combat-system.ts           # Sistema de combate
-│   └── world-state.ts             # Gerenciador do mundo
-├── templates/
-│   ├── character-sheet.json       # Template de ficha de personagem
-│   ├── world-state.json           # Template do estado do mundo
-│   ├── npc-template.json          # Template de NPC
-│   ├── quest-template.json        # Template de quest
-│   └── combat-template.json       # Template de combate
-├── docs/
-│   ├── SETUP.md                   # Como começar
-│   ├── GAMEPLAY.md                # Regras e mecânicas
-│   ├── PROMPTS.md                 # Guia de prompts
-│   ├── API.md                     # Referência técnica
-│   └── TIPS.md                    # Dicas para melhor imersão
-└── examples/
-    ├── campaign-the-lost-kingdom/ # Campanha de exemplo
-    │   ├── overview.md
-    │   ├── scenes.md
-    │   ├── npcs.md
-    │   └── quests.md
-    ├── characters/                # Personagens pré-criados
-    │   ├── rogue-assassin.json
-    │   ├── mage-scholar.json
-    │   └── warrior-noble.json
-    └── npc-library/               # Biblioteca de NPCs
-        ├── allies.md
-        ├── enemies.md
-        └── merchants.md
+```bash
+cd ~/workspace/fragmenta
+npm install          # instala typescript + @types/node (dev)
+npm run play         # compila e abre a CLI: node dist/src/cli.js
 ```
 
-## 🚀 Início Rápido
+No menu inicial: **1. Novo jogo** (criação guiada do protagonista, 11 partes do
+template), **2. Continuar** (carrega um save de `saves/`) ou **3. Sair**.
+Durante o jogo, digite o número de uma opção, escreva sua própria ação com
+suas palavras, ou use os comandos: `ajuda`, `estado`, `quests`, `vinculos`,
+`salvar`, `sair`. O jogo salva sozinho a cada cena importante e em `saves/`.
 
-### 1️⃣ Acesse GROK ou ChatGPT
+Testes com entrada simulada: `bash scripts/test-cli.sh` (usa `node` direto —
+ver o comentário no script sobre por que não `npm run play` com pipe).
+Registro do teste: `TESTE-CLI.md`.
 
-- **GROK**: https://grok.com
-- **ChatGPT**: https://chat.openai.com
-
-### 2️⃣ Cole um dos System Prompts
-
-Abra `prompts/system-prompt-epic.md` e copie o conteúdo completo.
-
-Cole na sua conversa com GROK/ChatGPT.
-
-### 3️⃣ Crie Seu Personagem
-
-Responda com uma das opções:
+## Estrutura
 
 ```
-"Quero criar um personagem para uma aventura épica de fantasia."
-
-Ou simplesmente:
-
-"Começar"
+types.ts                    # Tipos corrigidos (Quest, QuestObjective, DialogueResponse, DialogueOption único)
+code/
+  game-engine.ts            # FragmentaEngine + DialogueManager (corrigidos)
+  dialogue-system.ts        # DialogueEngine — o tom AGORA altera o texto (corrigido)
+  quest-system.ts           # QuestEngine — getActiveQuests e progresso corrigidos
+  character.ts              # NOVO: criação/validação do protagonista + estados Corpo/Mente/Alma
+  combat-system.ts          # NOVO: conflito narrativo sem dados (+ modo d20 opcional)
+  world-state.ts            # NOVO: facções, eventos, mortos, latentes, viagem entre fragmentos
+src/
+  demo.ts                   # Demo roteirizado da campanha inicial
+  world.ts                  # NOVO: mundo, Elara, Thorne e quest do Tomo (compartilhado com a CLI)
+  cli.ts                    # NOVO: CLI jogável — criação, Ato 1, início do Ato 2, save/load
+  cli/
+    io.ts                   # NOVO: entrada readline com fila de linhas (ver comentário no arquivo)
+    save.ts                 # NOVO: save/load em JSON (saves/)
+saves/                      # Saves da CLI (um JSON por protagonista)
+scripts/
+  test-cli.sh               # NOVO: teste da CLI com entrada simulada
+  test-cli-input1.txt       # NOVO: novo jogo completo
+  test-cli-input2.txt       # NOVO: continuar (load) + comandos
+  test-cli-input3.txt       # NOVO: novo jogo com Modo Épico (d20)
+original/                   # Originais baixados do GitHub, INTACTOS (não editar)
+save-demo.json              # Estado salvo pela última execução do demo
+TESTE-SESSAO.md             # Registro da sessão de teste do motor
+TESTE-CLI.md                # NOVO: registro da sessão de teste da CLI
 ```
 
-### 4️⃣ Comece Sua Aventura
+## Como compilar e rodar
 
-A partir daí, tudo é narrativa. Descreva suas ações, tome decisões, explore, evolua.
-
-## 🎮 Exemplo de Sessão
-
-```
-VOCÊ:
-"Sou Elara, uma maga que acaba de chegar à cidade portuária de Nassau. 
-Nunca estive aqui antes. O que vejo?"
-
-MESTRE DE JOGO (GROK/ChatGPT):
-"A noite cai sobre Nassau em tons de púrpura e ouro. As ruas 
-pavimentadas de pedra cinzenta brilham com o orvalho da noite...
-
-O cheiro salgado do mar se mistura com aromas de especiarias, fumaça 
-de tabaco e... algo estranho. Quase metálico. Elara sente seu mana 
-comçar a formigar - há magia em uso por aqui, algo obscuro.
-
-À frente, três caminhos se abrem:
-- Uma taberna barulhenta (O Dragão Adormecido)
-- Ruelas sombrias que descem para o porto
-- Uma torre com luz mágica azul no topo
-
-O que você faz?"
-
-VOCÊ:
-"Vou para a taberna. Quero entender o que está acontecendo nesta cidade."
-
-...e a história continua
+```bash
+cd ~/workspace/fragmenta
+npm install          # instala typescript + @types/node (dev)
+npx tsc --noEmit     # verificação de tipos (strict) — deve passar limpo
+npm run build        # compila para dist/
+npm run demo         # compila e roda o demo (campanha inicial, roteirizado)
+npm start            # roda o demo já compilado: node dist/src/demo.js
 ```
 
-## 🎯 Métricas de Imersão
+## O que foi corrigido (resumo)
 
-Fragmenta rastreia sua conexão com o jogo:
+- `types.ts`: faltavam `Quest`, `QuestObjective`, `DialogueResponse`; `DialogueOption`
+  existia em dois formatos; `vowtaken` → `vowTaken`; 5 atributos do template
+  confirmados (o README prometia 6 clássicos diferentes — decisão documentada
+  no cabeçalho do arquivo).
+- `game-engine.ts`: `applyConsequences` agora aplica `soul_corruption`,
+  `soul_binding`, `faction_reputation`, `world_state` e `emotional_resonance`;
+  facção relevante por contexto (não mais `factions[0]`); `decisionHistory`
+  usado de fato e sincronizado com o histórico do protagonista.
+- `dialogue-system.ts`: tom (hostile…devoted) envolve o texto do NPC;
+  texto "Você sentir você poderia..." corrigido; opções dinâmicas com
+  `nextNodeId` e consequências reais.
+- `quest-system.ts`: `getActiveQuests()` retornava sempre vazio; progresso
+  era fixo em 5 objetivos; "O mundo recognizes your virtue." corrigido.
 
-| Métrica | O Que Significa |
-|---------|----------|
-| **Connection Score** | Quanto você se importa com a história (0-100) |
-| **Immersion Level** | Profundidade do seu envolvimento (0-100) |
-| **Emotional Resonance** | Ressonância com personagens e eventos (0-100) |
-| **Story Progression** | Avanço narrativo pessoal (0-100) |
-| **Character Development** | Crescimento do seu personagem (0-100) |
+## O que ainda falta
 
-## 💡 Dicas para Máxima Imersão
-
-1. **Leia Tudo Completamente** - Não pule descrições
-2. **Tome Decisões Autênticas** - Escolha com base na sua personalidade
-3. **Explore Consequências** - Veja como suas ações moldam o mundo
-4. **Desenvolva Relacionamentos** - Invista tempo em NPCs
-5. **Mantenha Um Diário** - Registre sua jornada pessoal
-6. **Use Criatividade** - Tente ações não listadas
-7. **Rale com o Mundo** - Deixe-se surpreender
-
-## 📖 Documentação Completa
-
-- **[SETUP.md](docs/SETUP.md)** - Guia passo a passo
-- **[GAMEPLAY.md](docs/GAMEPLAY.md)** - Regras e sistemas
-- **[PROMPTS.md](docs/PROMPTS.md)** - Como usar prompts
-- **[API.md](docs/API.md)** - Referência técnica
-- **[TIPS.md](docs/TIPS.md)** - Segredos e dicas
-
-## 🎨 Exemplos Práticos
-
-- **[The Lost Kingdom](examples/campaign-the-lost-kingdom/)** - Campanha completa
-- **[Pre-built Characters](examples/characters/)** - Personagens prontos
-- **[NPC Library](examples/npc-library/)** - NPCs para usar
-
-## 🔮 Os 5 Pilares de Fragmenta
-
-### 1️⃣ **Narrativa Viva**
-Histórias que respiram, evoluem e surpreendem.
-
-### 2️⃣ **Conexão Emocional**
-Você se importa com personagens porque eles são reais.
-
-### 3️⃣ **Liberdade Total**
-Faça o que quiser. As consequências são genuínas.
-
-### 4️⃣ **Mecânicas Elegantes**
-Simples o suficiente para não atrapalhar, profundas o suficiente para importar.
-
-### 5️⃣ **Mundo Consistente**
-O mundo lembra suas ações. Nada é esquecido.
-
-## 🤝 Como Contribuir
-
-Fragmenta é um projeto vivo! Contribuições bem-vindas:
-
-- **Novas Campanhas**: Suas histórias originais
-- **NPCs Memoráveis**: Personagens únicos
-- **Prompts Melhorados**: Refinamentos do sistema
-- **Ideias Mecânicas**: Novos sistemas de jogo
-- **Relatórios**: Bug reports e feedback
-- **Traduções**: Outros idiomas
-
-## 📝 Licença
-
-MIT License - Use, modifique e compartilhe livremente!
-
-## 🌟 Comunidade
-
-Compartilhe suas aventuras:
-
-- Crie **issues** com histórias memoráveis
-- Adicione suas **campanhas personalizadas**
-- Colabore com outros **Game Masters**
-- Inspire a comunidade com **descobertas épicas**
-
-## 🎬 O Que Torna Fragmenta Especial?
-
-Fragmenta não é apenas um jogo. É um **companheiro narrativo** que:
-
-✅ Lembra cada decisão que você toma  
-✅ Adapta a história aos seus valores  
-✅ Cria NPCs com personalidades genuínas  
-✅ Oferece consequências significativas  
-✅ Gera emoção autêntica  
-✅ Reconhece sua criatividade  
-✅ Respeita seu tempo e imersão  
-
----
-
-## 🚀 Pronto Para Começar?
-
-1. **Leia** `docs/SETUP.md`
-2. **Escolha** um prompt em `prompts/`
-3. **Crie** seu personagem
-4. **Viva** sua aventura
-5. **Compartilhe** sua história
-
-### Comece Agora
-
-Copie o System Prompt Épico de `prompts/system-prompt-epic.md` e digite em GROK/ChatGPT:
-
-```
-"Vou usar um sistema de RPG chamado Fragmenta. 
-Aqui está o System Prompt:"
-
-[Cole o conteúdo de system-prompt-epic.md]
-
-"Começar"
-```
-
----
-
-**Bem-vindo a Fragmenta. Sua história aguarda.** 🌌✨
-
-*Fragmenta - Onde fragmentos de histórias se tornam lendas.*
+Ver a lista honesta em `TESTE-CLI.md` (a CLI cobre o Ato 1 e o início do Ato 2;
+faltam: perseguição da Inquisição e Sanctum/The Wanderer como cenas jogáveis,
+os outros 11 NPCs, `bond-system.ts`, testes automatizados, templates JSON,
+e abrir o `evorpg---world-memory.zip`).
